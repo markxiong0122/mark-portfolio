@@ -1,6 +1,6 @@
 import { Project, projects } from "./projects";
 
-export type SectionId = "intro" | "work" | "life";
+export type SectionId = "intro" | "work" | "life" | "writings";
 export type EntryKind = "project" | "life";
 
 export interface Section {
@@ -12,11 +12,12 @@ export const sections: Section[] = [
   { id: "intro", name: "Intro" },
   { id: "work", name: "Work" },
   { id: "life", name: "Life" },
+  { id: "writings", name: "Writings" },
 ];
 
 export interface Entry {
   id: string;
-  section: "work" | "life";
+  section: "work" | "life" | "writings";
   kind: EntryKind;
   title: string;
   /** Short date shown in the list row ("8/12/26"). */
@@ -30,6 +31,8 @@ export interface Entry {
   project?: Project;
   /** Freeform paragraphs for life scraps. */
   body?: string[];
+  /** Photo attachments shown below the body. */
+  images?: string[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -37,17 +40,18 @@ export interface Entry {
 /* ------------------------------------------------------------------ */
 
 export const introLetter: string[] = [
-  "hey, i'm mark.",
-  "i build things that make people feel something — preferably laughter, or the quiet joy of a tedious task disappearing. right now i'm co-founding mapier, the city's live feed of social and local life.",
-  "i grew up in china and lived across the uk, paris, and the us. that mix shaped how i design: eastern and western aesthetics, remixed until they feel natural. i pull from fashion runways, basketball courts, and formula 1 circuits as much as from code.",
-  "i'm at uchicago studying cs and design. when i'm not shipping, i'm cooking, hanging with my cat, or making beats.",
-  "if any of this resonates, say hi — haoxiang@uchicago.edu.",
+  "hiii u've found my site. this is mark",
+  "i graduated from university of chicago recently with cs and media art and design degrees, currently exploring and building in the bay.",
+  "only a couple of friends live in the bay (east bay, emeryville), and i like going out and exploring (golf, hike, literally anything). havent hit a course 2 mo here since i couldn't find a buddy, so i built [mapi.social](entry:project-mapi-social), it lives in your contacts and finds people connected to you that you might not know yet when u have a plan, reaches out to them, and makes sure u have a good time.",
+  "besides founder/builder/unemployed role, i hang with [rocky](entry:rocky) (adopted him when i was in chicago), [cook](entry:cooking) a lot (specialized in meal prep and elaborate multi-course Chinese feasts, u can pay me to meal prep for u if u want lol), and do random side quests (mediocre golf swing, decent on the court, etc).",
+  "find me",
 ];
 
 export const contactLinks: Array<{ url: string; label: string }> = [
-  { url: "mailto:haoxiang@uchicago.edu", label: "haoxiang@uchicago.edu" },
   { url: "https://www.linkedin.com/in/mark-xiong-356aa3210/", label: "LinkedIn" },
-  { url: "https://github.com/markxiong0122", label: "GitHub" },
+  { url: "https://www.instagram.com/_markxiong", label: "Instagram" },
+  { url: "https://x.com/beaniedude0122", label: "X" },
+  { url: "mailto:mark@mapier.ai", label: "mark@mapier.ai" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -55,11 +59,10 @@ export const contactLinks: Array<{ url: string; label: string }> = [
 /* ------------------------------------------------------------------ */
 
 const projectDates: Record<string, { date: string; longDate: string; edited: string }> = {
-  "mapier-ai": { date: "8/19/26", longDate: "August 19, 2026 at 4:12 PM", edited: "2026-08-19" },
-  reste: { date: "8/12/26", longDate: "August 12, 2026 at 11:48 PM", edited: "2026-08-12" },
-  snowmap: { date: "5/18/26", longDate: "May 18, 2026 at 9:02 AM", edited: "2026-05-18" },
-  drinkuplakemichigan: { date: "4/2/26", longDate: "April 2, 2026 at 7:26 PM", edited: "2026-04-02" },
-  "legoat-detector": { date: "2/11/26", longDate: "February 11, 2026 at 10:31 PM", edited: "2026-02-11" },
+  "mapi-social": { date: "8/19/26", longDate: "August 19, 2026 at 4:12 PM", edited: "2026-08-19" },
+  snowmap: { date: "Mar 2025", longDate: "March 2025", edited: "2025-03-01" },
+  coalition: { date: "8/29/25", longDate: "August 29, 2025", edited: "2025-08-29" },
+  "chrome-status": { date: "8/30/24", longDate: "August 30, 2024", edited: "2024-08-30" },
 };
 
 const projectEntries: Entry[] = projects.map((project) => ({
@@ -71,28 +74,11 @@ const projectEntries: Entry[] = projects.map((project) => ({
   longDate: projectDates[project.id]?.longDate ?? "",
   edited: projectDates[project.id]?.edited ?? "2026-01-01",
   preview: project.summary,
-  pinned: project.id === "mapier-ai",
+  pinned: project.id === "mapi-social",
   project,
 }));
 
-const schoolEntries: Entry[] = [
-  {
-    id: "uchicago",
-    section: "work",
-    kind: "life",
-    title: "UChicago",
-    date: "9/1/24",
-    longDate: "September 1, 2024",
-    edited: "2024-09-01",
-    preview: "CS + design. the place that taught me to argue about ideas and then build them.",
-    body: [
-      "studying computer science and design at the university of chicago.",
-      "the coursework is rigorous, but the real education is in the arguments — about what to build, why it matters, and who it serves.",
-    ],
-  },
-];
-
-export const workEntries: Entry[] = [...projectEntries, ...schoolEntries].sort((a, b) =>
+export const workEntries: Entry[] = projectEntries.sort((a, b) =>
   b.edited.localeCompare(a.edited),
 );
 
@@ -106,46 +92,73 @@ export const lifeEntries: Entry[] = [
     section: "life",
     kind: "life",
     title: "Cooking",
-    date: "8/10/26",
-    longDate: "August 10, 2026",
-    edited: "2026-08-10",
-    preview: "sichuan peppercorns, french technique, and the occasional smoke alarm.",
+    date: "childhood",
+    longDate: "since childhood",
+    edited: "2005-01-01",
+    preview: "mom's recipes, dialed macros, and multi-course feasts.",
     body: [
-      "cooking is how i think with my hands. i grew up on sichuan flavors and learned french technique later — the fusion is where things get interesting.",
-      "current obsession: getting the perfect ma-la balance in a weeknight mapo tofu without a wok burner.",
+      "i was never really the typical kid growing up. when i wasn't buried in video games, books, or movies, you'd find me lingering in the kitchen watching my mom cook and picking up her recipes",
+      "i was definitely on the heavier side as a kid. once i got older and fell in love with fitness, i started paying way closer attention to what i was putting into my body. that turned into an obsession with balancing real flavor and clean nutrition: squeezing every bit of taste out of a dish while locking in dialed macros (dropped 20 lbs in 3 months doing this)",
+      "nowadays it ranges from massive multi-course feasts for friends to dialed-in weekly meal preps. but seriously, if you're in the bay and tired of burning cash on doordash just to eat mid food, hit me up. i'll happily meal prep for you",
+    ],
+    images: [
+      "/images/cooking/feast.jpg",
+      "/images/cooking/mealprep.jpg",
+      "/images/cooking/hotpot-beer.jpg",
+      "/images/cooking/hotpot-spread.jpg",
+      "/images/cooking/hotpot-lamb.jpg",
+      "/images/cooking/mapo-tofu.jpg",
     ],
   },
   {
-    id: "cat",
+    id: "rocky",
     section: "life",
     kind: "life",
-    title: "Cat",
-    date: "7/22/26",
-    longDate: "July 22, 2026",
-    edited: "2026-07-22",
-    preview: "my cat, who supervises all code reviews and most meals.",
+    title: "Rocky",
+    date: "6/14/25",
+    longDate: "June 14, 2025",
+    edited: "2025-06-14",
+    preview: "adopted from paws chicago. professional cuddler, shoelace connoisseur.",
     body: [
-      "i have a cat. she supervises all code reviews and most meals.",
-      "her primary contribution to my work is sitting on the keyboard at the exact moment i figure something out.",
+      "i adopted rocky back on june 14, 2025 from paws chicago. the day before i officially took him home, i visited the shelter and he instantly started jumping all over the place and chewing on my shoelaces for fun. i knew right then i couldn't leave without him",
+      "he's a huge cuddler and only gets clingier as he grows up. if i ever need to catch up on sleep and make him stay in his own bed instead of mine, he sometimes wakes up with teary eyes in the morning",
     ],
-  },
-  {
-    id: "nyc",
-    section: "life",
-    kind: "life",
-    title: "NYC",
-    date: "6/15/26",
-    longDate: "June 15, 2026",
-    edited: "2026-06-15",
-    preview: "exploring new york — the food, the pace, the people.",
-    body: [
-      "spending time in new york. the city moves at a speed that matches how my brain works.",
-      "best meal so far: a hand-pulled noodle spot in flushing that i will not name because it's already too crowded.",
+    images: [
+      "/images/rocky/rocky-8.jpg",
+      "/images/rocky/rocky-7.jpg",
+      "/images/rocky/rocky-6.jpg",
+      "/images/rocky/rocky-5.jpg",
+      "/images/rocky/rocky-4.jpg",
+      "/images/rocky/rocky-3.jpg",
+      "/images/rocky/rocky-1.jpg",
+      "/images/rocky/rocky-2.jpg",
     ],
   },
 ];
 
-export const allEntries: Entry[] = [...workEntries, ...lifeEntries];
+/* ------------------------------------------------------------------ */
+/* Writings                                                            */
+/* ------------------------------------------------------------------ */
+
+export const writingEntries: Entry[] = [
+  {
+    id: "writing-again",
+    section: "writings",
+    kind: "life",
+    title: "writing again",
+    date: "8/22/26",
+    longDate: "August 22, 2026",
+    edited: "2026-08-22",
+    preview: "with adhd i can never really just sit down and write stuff lol",
+    body: [
+      "with adhd i can never really just sit down and write stuff lol",
+      "but in the past i used to dump raw thoughts once in a while and send them to a small circle of friends i vibe with and trust. looking back at them now i feel pretty cringe ngl, but surprisingly some of those actually resonated with people and inspired them a bit",
+      "so i'm trying to get my writing habit back here (hopefully). still gonna be super raw thoughts, and hopefully i won't cringe as hard looking back this time",
+    ],
+  },
+];
+
+export const allEntries: Entry[] = [...workEntries, ...lifeEntries, ...writingEntries];
 
 export const pinnedEntries: Entry[] = allEntries.filter((entry) => entry.pinned);
 
@@ -156,5 +169,6 @@ export function sectionName(sectionId: SectionId): string {
 export function entriesForSection(sectionId: SectionId): Entry[] {
   if (sectionId === "work") return workEntries;
   if (sectionId === "life") return lifeEntries;
+  if (sectionId === "writings") return writingEntries;
   return [];
 }

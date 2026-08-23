@@ -10,112 +10,39 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: "mapier-ai",
-    title: "Mapier.ai",
-    meta: "Co-founder & Developer | Launching Soon",
-    summary: "The city's live feed of social and local life. Launching soon.",
-    links: [{ url: "https://www.mapier.ai/", label: "mapier.ai" }],
+    id: "mapi-social",
+    title: "mapi.social",
+    meta: "Co-founder | Currently building",
+    summary:
+      "lives in your contacts and finds people connected to you that you might not know yet. when u have a plan, it reaches out to them and makes sure u have a good time.",
+    links: [{ url: "https://mapi.social", label: "mapi.social" }],
     hasCaseStudy: false,
   },
   {
-    id: "reste",
-    title: "Resté",
-    meta: "Co-founder & Developer | UChicago Vibe Coding Hackathon Runner-Up",
-    summary: "Social discovery for hotel stays — making hotel booking social through trusted community recommendations. Think Beli, but for hotels.",
-    links: [
-      { url: "https://reste.app", label: "reste.app" },
-      { url: "https://linktr.ee/restehack", label: "Linktree" },
-    ],
-    hasCaseStudy: true,
-    content: `**Challenge**
-Hotel booking is fundamentally broken. Travelers rely on generic star ratings from strangers, bloated review sections filled with noise ("the ice machine was loud..."), and algorithmic recommendations that don't reflect personal taste. Meanwhile, apps like Beli transformed restaurant discovery by making it social—trusted recommendations from friends who actually know you. Hotels, as deeply emotional and expensive purchases, deserved the same treatment but lacked a platform that combined community trust with intelligent curation.
-
-**Goals**
-Build a social platform where hotel stays become trackable, shareable experiences within a trusted community. The product needed to solve three core problems: help users build a personal taste profile through logging stays, enable discovery through friends' recommendations rather than anonymous reviews, and leverage AI to make the experience more intuitive and valuable than manual review-reading.
-
-**Research & Approach**
-We studied why Beli succeeded in restaurants—it wasn't just tracking, it was the "people like me" signal that made recommendations trustworthy. We identified that hotels lacked this entirely: you either got corporate booking platforms optimized for price, or review sites drowning in unverified opinions. The opportunity was creating a closed social graph where every recommendation came from someone you actually knew and trusted.
-
-Our technical stack reflected the need for speed and sophistication: React Native frontend for cross-platform mobile, a robust backend for user authentication and social feeds, and a custom voice-to-text microservice that would differentiate the logging experience. We built fully functional authentication, a community feed for sharing stays, and comparative features for tracking experiences over time—all within hackathon constraints.
-
-**Creative Decisions**
-The core innovation was making logging effortless through voice. Instead of typing out reviews, users could simply talk to their phone—our AI would format thoughts into structured reviews instantly. This removed friction from the tracking experience, making it feel native to how people actually reflect on travel.
-
-We introduced "Vibe Check"—AI-distilled community feedback that surfaces the most valuable information without forcing users to read walls of text. Rather than star ratings, we emphasized vibe tags and personal rankings that captured the emotional quality of stays. The feed showed "Sarah loved this for a quiet recharge weekend" instead of generic five-star reviews.
-
-The branding centered on "Resté"—elegant, European-inflected, suggesting both rest and refined taste. The pitch deck positioned it clearly: "Beli, but for hotels," immediately communicating the concept while establishing our own identity.
-
-**Technical Implementation**
-Frontend: React Native for iOS/Android
-Backend: Custom API handling authentication, social feeds, and user profiles
-Voice Service: Dedicated microservice for voice-to-text formatting
-AI Integration: Voice logging and community feedback distillation
-
-**Outcome**
-Resté earned runner-up at the UChicago Vibe Coding Hackathon with a functional MVP demonstrating that hotel discovery could be reimagined as a trusted, social experience. The platform proved that combining human curation with AI assistance creates a fundamentally better way to make emotional purchase decisions—users don't want 4.6 stars, they want validation from a community they trust.`,
+    id: "coalition",
+    title: "Coalition",
+    meta: "Security Apps Team Intern | Summer 2025",
+    summary:
+      "(one of the greatest team i've worked with, shoutout to them) helped people make sense of their cyber risk posture with Control, some major work includes building out an onboarding flow that drove $56k in revenue its first week live.",
+    links: [{ url: "https://www.coalitioninc.com/control", label: "coalition control" }],
+    hasCaseStudy: false,
+  },
+  {
+    id: "chrome-status",
+    title: "Google Chrome",
+    meta: "Google Summer of Code Contributor | Summer 2024",
+    summary:
+      "worked on chromestatus.com doing tech unification across the platform — cleaned up and unified the frontend/backend systems that web developers and browser engineers use to track feature rollouts in chromium.",
+    links: [{ url: "https://chromestatus.com", label: "chromestatus.com" }],
+    hasCaseStudy: false,
   },
   {
     id: "snowmap",
     title: "Snowmap",
     meta: "Co-founder | 4,000 MAUs",
-    summary: "Ski resort info platform helping skiers find the best snow & plan their ski trips.",
-    links: [{ url: "https://snowmap.info", label: "snowmap.info" }],
+    summary:
+      "ski resort info platform helping skiers find the best snow & plan their ski trips. offline now, but was fun building.",
+    links: [],
     hasCaseStudy: false,
-  },
-  {
-    id: "drinkuplakemichigan",
-    title: "DrinkUpLakeMichigan",
-    meta: "Interaction Designer & Developer | MADD 15403",
-    summary: "Playful hydration tracking & habit formation through physical-digital integration. Automatically detects drinking behavior and enables social accountability.",
-    links: [
-      {
-        url: "https://www.youtube.com/watch?v=1hHt7-Jl9Qs",
-        label: "Demo Video",
-      },
-    ],
-    hasCaseStudy: true,
-    content: `**Challenge**
-Staying hydrated is critical for health, but tracking water intake is difficult—people get busy and forget to drink enough throughout the day. Traditional hydration apps rely on manual logging, which adds friction and fails when users are distracted or occupied.
-
-**Approach**
-Built a physical-digital hydration system that removes the burden of manual tracking by detecting drinking behavior automatically. Using a Makey Makey kit integrated with a water cup, the system recognizes when users hold the cup and when their lips touch the rim—automatically logging water intake without any conscious input. To encourage social accountability, users can double-tap the bottom of the cup to send hydration reminder emails to friends, turning personal habit formation into a shared, playful experience.
-
-The interaction design focused on making hydration tracking feel effortless and social rather than tedious. By embedding sensors directly into the drinking vessel and creating gesture-based interactions (double-tap to remind friends), the system meets users where they already are—at their desk, in their routine—without requiring app opens or manual logs.
-
-**Technical Stack**
-Next.js, Makey Makey, email integration
-
-**Outcome**
-A gamified hydration tracking system that automates water intake logging through physical interaction and builds habit formation through social reinforcement. The project demonstrates how playful, tangible interactions can solve real behavioral challenges better than screen-based apps alone.`,
-  },
-  {
-    id: "legoat-detector",
-    title: "LeGoat Detector",
-    meta: "Developer | MediaPipe Experiment",
-    summary: "Real-time facial expression recognition system that detects different expressions and displays corresponding LeBron James photos.",
-    links: [
-      {
-        url: "https://github.com/markxiong0122/funny-stuff",
-        label: "GitHub",
-      },
-      {
-        url: "https://www.instagram.com/reel/DQSTZCLiXHA/?igsh=d2tvYW0yNWk3dGo2",
-        label: "Demo Video",
-      },
-    ],
-    hasCaseStudy: true,
-    content: `**Challenge**
-Most MediaPipe tutorials focus on basic implementation without exploring creative applications. The opportunity was to build an interactive real-time system that detects facial expressions and triggers immediate visual responses.
-
-**Approach**
-Built a facial expression detection system using MediaPipe Face Mesh (468 facial landmarks) and OpenCV for video processing. The algorithm analyzes facial landmark positions and distances to classify different expressions, then displays corresponding images in real-time. To make the output inherently shareable and meme-able, I used LeBron James portraits that change based on detected expressions—leaning into internet culture and creating something people would actually want to show others.
-
-The core technical challenge was calibrating detection thresholds to work reliably across different users, lighting, and camera angles, requiring iterative testing to find the right sensitivity balance. The dual-window system shows both the camera feed with detection overlays and synchronized LeBron image outputs, creating transparent feedback that makes the algorithm's behavior immediately visible.
-
-**Technical Stack**
-MediaPipe 0.10.7, OpenCV 4.8.1, NumPy, Python 3.11
-
-**Outcome**
-A playful computer vision experiment demonstrating sub-100ms real-time facial expression recognition on consumer hardware. The meme-focused approach transformed a technical demo into shareable entertainment, while the heavily-documented code serves as a learning resource for gesture-based interaction projects.`,
   },
 ];

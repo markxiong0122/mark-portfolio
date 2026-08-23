@@ -4,7 +4,7 @@ import { NoteList } from "@/components/NoteList";
 import { NoteView } from "@/components/NoteView";
 import { Sidebar } from "@/components/Sidebar";
 import { Toolbar } from "@/components/Toolbar";
-import { Entry, SectionId, entriesForSection, sectionName } from "@/content/notes";
+import { Entry, SectionId, allEntries, entriesForSection, sectionName } from "@/content/notes";
 import { useMemo, useState } from "react";
 
 export function NotesApp() {
@@ -60,6 +60,11 @@ export function NotesApp() {
     setMobilePane("note");
   };
 
+  const openEntryById = (entryId: string) => {
+    const entry = allEntries.find((candidate) => candidate.id === entryId);
+    if (entry) selectEntry(entry);
+  };
+
   const compose = () => {
     setActiveSection("intro");
     setSelectedId(null);
@@ -106,6 +111,7 @@ export function NotesApp() {
           section={activeSection}
           entry={selectedEntry}
           onBack={() => setMobilePane("list")}
+          onOpenEntry={openEntryById}
         />
       </div>
     </div>

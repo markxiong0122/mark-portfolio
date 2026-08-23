@@ -3,11 +3,13 @@
 import { Icon } from "@/components/notes/Icon";
 import { Entry, SectionId, contactLinks, introLetter, sectionName } from "@/content/notes";
 import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 
 interface NoteViewProps {
   section: SectionId;
   entry: Entry | null;
   onBack: () => void;
+  onOpenEntry: (entryId: string) => void;
 }
 
 function LinkPills({ links }: { links: Array<{ url: string; label: string }> }) {
@@ -52,20 +54,62 @@ function CaseStudy({ content }: { content: string }) {
   );
 }
 
-function IntroLetter() {
+/** Renders intro paragraphs, turning `[label](entry:id)` into in-app note links. */
+function IntroLetter({ onOpenEntry }: { onOpenEntry: (entryId: string) => void }) {
   return (
     <>
-      <figure className="attachment-image">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static export, plain attachment */}
-        <img src="/images/mark-photo.jpg" alt="Mark Xiong" />
-        <figcaption>mark-photo.jpg</figcaption>
-      </figure>
       {introLetter.map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
+        <p key={index}>
+          {paragraph.split(/(\[[^\]]+\]\(entry:[^)]+\))/g).map((part, i) => {
+            const match = part.match(/^\[([^\]]+)\]\(entry:([^)]+)\)$/);
+            if (!match) return part;
+            return (
+              <button
+                key={i}
+                type="button"
+                className="note-inline-link"
+                onClick={() => onOpenEntry(match[2])}
+              >
+                {match[1]}
+              </button>
+            );
+          })}
+        </p>
       ))}
       <LinkPills links={contactLinks} />
-      <p className="note-secondary-line">Based in Chicago</p>
+      <p className="note-secondary-line">Based in Emeryville &amp; Chicago</p>
     </>
+  );
+}
+
+/** Horizontal photo strip. Translates vertical mouse-wheel deltas so the
+ *  carousel scrolls on desktop; native touch/trackpad already work. */
+function Carousel({ images, title }: { images: string[]; title: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const canScroll =
+        (e.deltaY > 0 && el.scrollLeft < el.scrollWidth - el.clientWidth - 1) ||
+        (e.deltaY < 0 && el.scrollLeft > 0);
+      if (!canScroll) return;
+      el.scrollLeft += e.deltaY;
+      e.preventDefault();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  return (
+    <div className="attachment-carousel" ref={ref}>
+      {images.map((src) => (
+        // eslint-disable-next-line @next/next/no-img-element -- static export, plain attachment
+        <img key={src} src={src} alt={`${title} photo`} loading="lazy" />
+      ))}
+    </div>
   );
 }
 
@@ -88,6 +132,9 @@ function EntryBody({ entry }: { entry: Entry }) {
         {entry.body.map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
+        {entry.images && entry.images.length > 0 && (
+          <Carousel images={entry.images} title={entry.title} />
+        )}
       </>
     );
   }
@@ -95,7 +142,7 @@ function EntryBody({ entry }: { entry: Entry }) {
   return <p>{entry.preview}</p>;
 }
 
-export function NoteView({ section, entry, onBack }: NoteViewProps) {
+export function NoteView({ section, entry, onBack, onOpenEntry }: NoteViewProps) {
   const isIntro = section === "intro";
 
   return (
@@ -119,7 +166,7 @@ export function NoteView({ section, entry, onBack }: NoteViewProps) {
             <>
               <h1 className="note-title">Mark Xiong</h1>
               <div className="note-body">
-                <IntroLetter />
+                <IntroLetter onOpenEntry={onOpenEntry} />
               </div>
             </>
           ) : entry ? (

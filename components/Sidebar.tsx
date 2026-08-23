@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/notes/Icon";
-import { Entry, SectionId, pinnedEntries, sections, workEntries, lifeEntries } from "@/content/notes";
+import { Entry, SectionId, pinnedEntries, sections, workEntries, lifeEntries, writingEntries } from "@/content/notes";
 
 interface SidebarProps {
   activeSection: SectionId;
@@ -12,6 +12,7 @@ interface SidebarProps {
 const countFor = (sectionId: SectionId) => {
   if (sectionId === "work") return workEntries.length;
   if (sectionId === "life") return lifeEntries.length;
+  if (sectionId === "writings") return writingEntries.length;
   return 0;
 };
 
