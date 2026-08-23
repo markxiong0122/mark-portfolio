@@ -1,30 +1,18 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "Mark Xiong - Entrepreneur & Builder",
-  description: "Portfolio of Mark Xiong - CS major, builder, and creator",
+  title: "Mark Xiong — Notes",
+  description:
+    "Portfolio of Mark Xiong — entrepreneur, builder, and producer — presented as an Apple Notes library.",
   icons: {
     icon: "/icon.svg",
   },
 };
+
+// Applies the persisted/system theme before first paint to avoid a flash.
+const themeBootstrap = `(function(){try{var t=localStorage.getItem("mark-notes-theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var e=document.documentElement;e.dataset.theme=t;e.style.colorScheme=t}catch(x){document.documentElement.dataset.theme="light"}})();`;
 
 export default function RootLayout({
   children,
@@ -32,15 +20,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${jetbrains.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <link
-          href="https://api.fontshare.com/v2/css?f[]=clash-display@200,300,400,500,600,700&display=swap"
-          rel="stylesheet"
-        />
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
       </head>
       <body className="antialiased">{children}</body>
       <Analytics />

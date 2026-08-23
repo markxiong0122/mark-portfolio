@@ -5,54 +5,71 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Common Commands
 
 - `npm run dev` - Start the development server on http://localhost:3000
-- `npm run build` - Build the production application
+- `npm run build` - Build the production application (static export)
 - `npm run start` - Start the production server
 - `npm run lint` - Run ESLint to check code quality
 
 ## Project Architecture
 
-This is a Next.js 16 portfolio site for Mark Xiong with scroll-based animations using Framer Motion.
+This is a Next.js 16 portfolio site for Mark Xiong, styled as a pixel-faithful
+**Apple Notes (macOS) three-pane window**: sidebar of folders, a notes list, and
+a note reader. Every portfolio artifact (bio, project, track, experiment) is a
+"note". The full aesthetic spec lives in
+`docs/plans/2026-08-21-apple-notes-redesign-design.md`.
 
 ### Tech Stack
-- **Next.js 16** with App Router (app directory structure)
+- **Next.js 16** with App Router (app directory structure), static export
 - **React 19** with TypeScript
-- **Framer Motion** for scroll-linked animations
-- **Tailwind CSS 4** with custom CSS variables for the "warm quiet luxury" color palette
+- **Framer Motion** for the note-switch fade only
+- **Tailwind CSS 4** (directives kept) + a custom CSS-variable design system in `globals.css`
 
 ### Project Structure
 
 ```
 app/
-├── page.tsx          # Main portfolio page with scroll animations
-├── layout.tsx        # Root layout with font configuration
-└── globals.css       # Global styles with CSS variables and animation classes
+├── page.tsx                # Server shell rendering <NotesApp/>
+├── layout.tsx              # Metadata + pre-paint theme bootstrap script
+├── globals.css             # Design tokens (light/dark) + all pane styles
+└── vanishing-point/        # Route serving the p5 embed HTML
 
 components/
-├── ProjectCard.tsx   # Reusable project card with expandable case studies
-└── TrackCard.tsx     # Music track display card
+├── NotesApp.tsx            # State: folder, query, selection, panes
+├── Toolbar.tsx             # Traffic lights, glyph buttons, search, ThemeToggle
+├── Sidebar.tsx             # iCloud folders with counts
+├── NoteList.tsx            # Pinned/Notes groups, rows, count footer
+├── NoteView.tsx            # Centered-date header + per-kind note body
+├── ThemeToggle.tsx         # useSyncExternalStore over <html data-theme>
+└── notes/Icon.tsx          # SF Symbols-flavored SVG glyph set
 
 content/
-├── projects.ts       # Project data and TypeScript interfaces
-└── tracks.ts         # Music production track data
+├── projects.ts             # Project data (canonical)
+├── tracks.ts               # Music track data (canonical)
+└── notes.ts                # Adapts projects/tracks/bio into Note[] + folders,
+                            # dates, previews, pinned flags
 ```
 
 ### Key Architecture Patterns
 
-**Scroll-Based Animation System**: The portfolio uses Framer Motion's `useScroll` and `useTransform` hooks to create a pinned hero effect where:
-- The hero section remains fixed while scrolling (`position: fixed`)
-- Content scrolls over the hero with parallax effects
-- Hero fades out and scales down based on scroll progress
-- Sections animate in when entering the viewport using `whileInView`
+**Theming**: All colors are CSS custom properties on `:root[data-theme="light"|"dark"]`.
+An inline script in `layout.tsx` applies `localStorage` / `prefers-color-scheme`
+before first paint (no FOUC) and sets `color-scheme` so native controls (the
+`<audio>` player, scrollbars) match. `ThemeToggle` reads the attribute via
+`useSyncExternalStore` + `MutationObserver` — it never duplicates theme state.
 
-**Content Management**: Static content is stored in TypeScript files in the `content/` directory:
-- `projects.ts` exports a `Project` interface and `projects` array
-- `tracks.ts` exports music track data
-- Content is imported directly into page components (no CMS)
+**Content Management**: Static content lives in `content/`. `projects.ts` and
+`tracks.ts` stay canonical; `content/notes.ts` is the single adapter that maps
+them (plus bio/contact/art entries) into the `Note` shape the UI consumes. To
+change what appears on the site, edit `notes.ts` (or the canonical files) — no
+component changes needed.
 
-**Styling Approach**: Hybrid of Tailwind utilities and custom CSS:
-- Tailwind for layout and utility classes
-- Custom CSS variables for the warm luxury color palette
-- Custom classes for scroll animation behaviors defined in `globals.css`
+**Responsive panes**: ≥1025px three panes (sidebar collapsible), ≤1024px sidebar
+becomes an overlay drawer with scrim, ≤760px single-pane iPhone-Notes navigation
+(list ↔ note, yellow "‹ back"). Pane visibility is driven by classes on
+`.notes-app` + media queries, not JS layout.
+
+**Styling Approach**: Plain CSS classes in `globals.css` keyed off the tokens;
+no webfonts — the system stack (`-apple-system`…) is the typeface, which is the
+point of the Apple mimicry.
 
 ### TypeScript Configuration
 
@@ -62,10 +79,8 @@ content/
 
 ### Adding New Content
 
-To add new projects:
-1. Add project data to `content/projects.ts` following the `Project` interface
-2. The project will automatically appear in the projects section
+To add a note: add an entry in `content/notes.ts` (or append to
+`projects.ts` / `tracks.ts`, which the adapter picks up automatically).
 
-To add new music tracks:
-1. Add track data to `content/tracks.ts`
-2. Tracks automatically render in the music production section
+To add a folder: extend `folders` in `content/notes.ts`;
+sidebar counts and filtering update automatically.
