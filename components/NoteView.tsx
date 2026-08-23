@@ -1,11 +1,12 @@
 "use client";
 
 import { Icon } from "@/components/notes/Icon";
-import { Note, bioParagraphs, contactLinks, folderName } from "@/content/notes";
+import { Entry, SectionId, contactLinks, introLetter, sectionName } from "@/content/notes";
 import { motion } from "framer-motion";
 
 interface NoteViewProps {
-  note: Note;
+  section: SectionId;
+  entry: Entry | null;
   onBack: () => void;
 }
 
@@ -51,108 +52,85 @@ function CaseStudy({ content }: { content: string }) {
   );
 }
 
-function NoteBody({ note }: { note: Note }) {
-  switch (note.kind) {
-    case "profile":
-      return (
-        <>
-          <figure className="attachment-image">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export, plain attachment */}
-            <img src="/images/mark-photo.jpg" alt="Mark Xiong" />
-            <figcaption>mark-photo.jpg</figcaption>
-          </figure>
-          {bioParagraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </>
-      );
-
-    case "contact":
-      return (
-        <>
-          <p>
-            The fastest way to reach me is email. I&apos;m always up for talking
-            about products, beats, or weird ideas at the intersection of the two.
-          </p>
-          <LinkPills links={contactLinks} />
-          <p className="note-secondary-line">Based in Chicago</p>
-        </>
-      );
-
-    case "project": {
-      const project = note.project;
-      if (!project) return null;
-      return (
-        <>
-          <p>{project.summary}</p>
-          <p className="note-secondary-line">{project.meta}</p>
-          {project.links.length > 0 && <LinkPills links={project.links} />}
-          {project.hasCaseStudy && project.content && <CaseStudy content={project.content} />}
-        </>
-      );
-    }
-
-    case "track": {
-      const track = note.track;
-      if (!track) return null;
-      return (
-        <>
-          <p>{track.description}</p>
-          <div className="attachment-audio">
-            <div className="attachment-audio-icon">
-              <Icon name="waveform" size={22} />
-            </div>
-            <div className="attachment-audio-body">
-              <div className="attachment-audio-title">{track.title}.mp3</div>
-              <audio controls preload="none" src={track.audioSrc}>
-                Your browser does not support the audio element.
-              </audio>
-            </div>
-          </div>
-        </>
-      );
-    }
-
-    case "art":
-      return (
-        <>
-          <p>
-            Human presence is always there but receding — tracing the arc of
-            creative computing toward a point where the maker disappears into the
-            system itself.
-          </p>
-          <div className="attachment-embed">
-            <iframe
-              src="/vanishing-point"
-              title="Vanishing Point — Progressive Abstraction of Human Presence"
-            />
-          </div>
-        </>
-      );
-  }
+function IntroLetter() {
+  return (
+    <>
+      <figure className="attachment-image">
+        {/* eslint-disable-next-line @next/next/no-img-element -- static export, plain attachment */}
+        <img src="/images/mark-photo.jpg" alt="Mark Xiong" />
+        <figcaption>mark-photo.jpg</figcaption>
+      </figure>
+      {introLetter.map((paragraph, index) => (
+        <p key={index}>{paragraph}</p>
+      ))}
+      <LinkPills links={contactLinks} />
+      <p className="note-secondary-line">Based in Chicago</p>
+    </>
+  );
 }
 
-export function NoteView({ note, onBack }: NoteViewProps) {
+function EntryBody({ entry }: { entry: Entry }) {
+  if (entry.kind === "project" && entry.project) {
+    const project = entry.project;
+    return (
+      <>
+        <p>{project.summary}</p>
+        <p className="note-secondary-line">{project.meta}</p>
+        {project.links.length > 0 && <LinkPills links={project.links} />}
+        {project.hasCaseStudy && project.content && <CaseStudy content={project.content} />}
+      </>
+    );
+  }
+
+  if (entry.body) {
+    return (
+      <>
+        {entry.body.map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+        ))}
+      </>
+    );
+  }
+
+  return <p>{entry.preview}</p>;
+}
+
+export function NoteView({ section, entry, onBack }: NoteViewProps) {
+  const isIntro = section === "intro";
+
   return (
-    <main className="note-view" aria-label="Note content">
+    <main className={`note-view${isIntro ? " note-view-intro" : ""}`} aria-label="Content">
       <div className="note-scroll">
-        <button type="button" className="note-back" onClick={onBack}>
-          <Icon name="chevron-left" size={16} />
-          {folderName(note.folderId)}
-        </button>
+        {!isIntro && (
+          <button type="button" className="note-back" onClick={onBack}>
+            <Icon name="chevron-left" size={16} />
+            {sectionName(section)}
+          </button>
+        )}
 
         <motion.article
-          key={note.id}
+          key={isIntro ? "intro" : entry?.id}
           className="note-article"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: "easeOut" }}
         >
-          <div className="note-date">{note.longDate}</div>
-          <h1 className="note-title">{note.title}</h1>
-          <div className="note-body">
-            <NoteBody note={note} />
-          </div>
+          {isIntro ? (
+            <>
+              <h1 className="note-title">Mark Xiong</h1>
+              <div className="note-body">
+                <IntroLetter />
+              </div>
+            </>
+          ) : entry ? (
+            <>
+              <div className="note-date">{entry.longDate}</div>
+              <h1 className="note-title">{entry.title}</h1>
+              <div className="note-body">
+                <EntryBody entry={entry} />
+              </div>
+            </>
+          ) : null}
         </motion.article>
       </div>
     </main>

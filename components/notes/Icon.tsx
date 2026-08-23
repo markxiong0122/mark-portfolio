@@ -11,7 +11,6 @@ export type IconName =
   | "moon"
   | "folder"
   | "doc"
-  | "tag"
   | "pin"
   | "chevron-left"
   | "globe"
@@ -133,12 +132,6 @@ export function Icon({ name, size = 18, className }: IconProps) {
           <line x1="7" y1="7" x2="13" y2="7" />
           <line x1="7" y1="10" x2="13" y2="10" />
           <line x1="7" y1="13" x2="11" y2="13" />
-        </svg>
-      );
-    case "tag":
-      return (
-        <svg {...common}>
-          <path d="M8.2 4.5L6.5 15.5M13.5 4.5l-1.7 11M4.5 7.5h12M3.5 12.5h12" />
         </svg>
       );
     case "pin":

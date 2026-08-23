@@ -33,9 +33,9 @@ app/
 └── vanishing-point/        # Route serving the p5 embed HTML
 
 components/
-├── NotesApp.tsx            # State: folder, tag, query, selection, panes
+├── NotesApp.tsx            # State: folder, query, selection, panes
 ├── Toolbar.tsx             # Traffic lights, glyph buttons, search, ThemeToggle
-├── Sidebar.tsx             # iCloud folders + tags with counts
+├── Sidebar.tsx             # iCloud folders with counts
 ├── NoteList.tsx            # Pinned/Notes groups, rows, count footer
 ├── NoteView.tsx            # Centered-date header + per-kind note body
 ├── ThemeToggle.tsx         # useSyncExternalStore over <html data-theme>
@@ -45,7 +45,7 @@ content/
 ├── projects.ts             # Project data (canonical)
 ├── tracks.ts               # Music track data (canonical)
 └── notes.ts                # Adapts projects/tracks/bio into Note[] + folders,
-                            # dates, previews, pinned flags, tags
+                            # dates, previews, pinned flags
 ```
 
 ### Key Architecture Patterns
@@ -82,5 +82,5 @@ point of the Apple mimicry.
 To add a note: add an entry in `content/notes.ts` (or append to
 `projects.ts` / `tracks.ts`, which the adapter picks up automatically).
 
-To add a folder or tag: extend `folders` / note `tags` in `content/notes.ts`;
+To add a folder: extend `folders` in `content/notes.ts`;
 sidebar counts and filtering update automatically.

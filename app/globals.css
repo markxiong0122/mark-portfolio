@@ -302,10 +302,6 @@ button {
   flex-shrink: 0;
 }
 
-.sidebar-tag-icon {
-  color: var(--text-secondary);
-}
-
 .sidebar-row-name {
   flex: 1;
   overflow: hidden;
@@ -477,6 +473,15 @@ button {
   display: flex;
   flex-direction: column;
   transition: background-color 0.2s;
+}
+
+/* Intro: no middle list, letter spans the remaining width */
+.notes-app.no-list .note-view {
+  flex: 1;
+}
+
+.notes-app.no-list .note-article {
+  max-width: 640px;
 }
 
 .note-scroll {
@@ -734,6 +739,15 @@ button {
 
   .notes-app.show-note .note-view {
     display: flex;
+  }
+
+  /* Intro on phone: always show the letter, never the list */
+  .notes-app.no-list .note-view {
+    display: flex;
+  }
+
+  .notes-app.no-list .note-list {
+    display: none;
   }
 
   .note-back {

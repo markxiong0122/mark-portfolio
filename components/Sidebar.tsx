@@ -1,61 +1,61 @@
 "use client";
 
 import { Icon } from "@/components/notes/Icon";
-import { FolderId, allTags, folders, notes } from "@/content/notes";
+import { Entry, SectionId, pinnedEntries, sections, workEntries, lifeEntries } from "@/content/notes";
 
 interface SidebarProps {
-  activeFolder: FolderId | "all";
-  activeTag: string | null;
-  onSelectFolder: (folder: FolderId | "all") => void;
-  onSelectTag: (tag: string | null) => void;
+  activeSection: SectionId;
+  onSelectSection: (section: SectionId) => void;
+  onSelectEntry: (entry: Entry) => void;
 }
 
-export function Sidebar({ activeFolder, activeTag, onSelectFolder, onSelectTag }: SidebarProps) {
-  const countFor = (folderId: FolderId) =>
-    notes.filter((note) => note.folderId === folderId).length;
+const countFor = (sectionId: SectionId) => {
+  if (sectionId === "work") return workEntries.length;
+  if (sectionId === "life") return lifeEntries.length;
+  return 0;
+};
 
-  const tagCount = (tag: string) => notes.filter((note) => note.tags.includes(tag)).length;
+const sectionIcon = (sectionId: SectionId) => {
+  if (sectionId === "intro") return "doc";
+  if (sectionId === "work") return "folder";
+  return "doc";
+};
 
+export function Sidebar({ activeSection, onSelectSection, onSelectEntry }: SidebarProps) {
   return (
-    <aside className="sidebar" aria-label="Folders">
+    <aside className="sidebar" aria-label="Sections">
       <div className="sidebar-scroll">
+        {pinnedEntries.length > 0 && (
+          <>
+            <div className="sidebar-label">Pinned</div>
+            {pinnedEntries.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className="sidebar-row"
+                onClick={() => onSelectEntry(entry)}
+              >
+                <Icon name="pin" size={14} className="sidebar-row-icon" />
+                <span className="sidebar-row-name">{entry.title}</span>
+              </button>
+            ))}
+          </>
+        )}
+
         <div className="sidebar-label">iCloud</div>
 
-        <button
-          type="button"
-          className={`sidebar-row${activeFolder === "all" && !activeTag ? " is-active" : ""}`}
-          onClick={() => onSelectFolder("all")}
-        >
-          <Icon name="doc" size={16} className="sidebar-row-icon" />
-          <span className="sidebar-row-name">All Notes</span>
-          <span className="sidebar-row-count">{notes.length}</span>
-        </button>
-
-        {folders.map((folder) => (
+        {sections.map((section) => (
           <button
-            key={folder.id}
+            key={section.id}
             type="button"
-            className={`sidebar-row${activeFolder === folder.id && !activeTag ? " is-active" : ""}`}
-            onClick={() => onSelectFolder(folder.id)}
+            className={`sidebar-row${activeSection === section.id ? " is-active" : ""}`}
+            onClick={() => onSelectSection(section.id)}
           >
-            <Icon name="folder" size={16} className="sidebar-row-icon" />
-            <span className="sidebar-row-name">{folder.name}</span>
-            <span className="sidebar-row-count">{countFor(folder.id)}</span>
-          </button>
-        ))}
-
-        <div className="sidebar-label">Tags</div>
-
-        {allTags.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            className={`sidebar-row${activeTag === tag ? " is-active" : ""}`}
-            onClick={() => onSelectTag(activeTag === tag ? null : tag)}
-          >
-            <Icon name="tag" size={14} className="sidebar-row-icon sidebar-tag-icon" />
-            <span className="sidebar-row-name">{tag}</span>
-            <span className="sidebar-row-count">{tagCount(tag)}</span>
+            <Icon name={sectionIcon(section.id)} size={16} className="sidebar-row-icon" />
+            <span className="sidebar-row-name">{section.name}</span>
+            {section.id !== "intro" && (
+              <span className="sidebar-row-count">{countFor(section.id)}</span>
+            )}
           </button>
         ))}
       </div>

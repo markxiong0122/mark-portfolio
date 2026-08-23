@@ -4,33 +4,33 @@ import { NoteList } from "@/components/NoteList";
 import { NoteView } from "@/components/NoteView";
 import { Sidebar } from "@/components/Sidebar";
 import { Toolbar } from "@/components/Toolbar";
-import { FolderId, Note, folderName, notes } from "@/content/notes";
+import { Entry, SectionId, entriesForSection, sectionName } from "@/content/notes";
 import { useMemo, useState } from "react";
 
 export function NotesApp() {
-  const [activeFolder, setActiveFolder] = useState<FolderId | "all">("all");
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<SectionId>("intro");
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState("about-me");
-  // Two booleans instead of one: the desktop pane and the <=1024px drawer have
-  // opposite default visibility, and a single shared flag would flash open on load.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [desktopSidebar, setDesktopSidebar] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<"list" | "note">("list");
 
-  const visibleNotes = useMemo(() => {
+  const sectionEntries = useMemo(() => entriesForSection(activeSection), [activeSection]);
+
+  const visibleEntries = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return notes.filter((note) => {
-      if (activeTag && !note.tags.includes(activeTag)) return false;
-      if (!activeTag && activeFolder !== "all" && note.folderId !== activeFolder) return false;
-      if (q && !`${note.title} ${note.preview}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [activeFolder, activeTag, query]);
+    if (!q) return sectionEntries;
+    return sectionEntries.filter((entry) =>
+      `${entry.title} ${entry.preview}`.toLowerCase().includes(q),
+    );
+  }, [sectionEntries, query]);
 
-  const selectedNote = notes.find((note) => note.id === selectedId) ?? notes[0];
+  const selectedEntry: Entry | null =
+    activeSection === "intro"
+      ? null
+      : (sectionEntries.find((entry) => entry.id === selectedId) ?? sectionEntries[0] ?? null);
 
-  const listTitle = activeTag ? `#${activeTag}` : folderName(activeFolder);
+  const listTitle = sectionName(activeSection);
 
   const toggleSidebar = () => {
     if (window.matchMedia("(max-width: 1024px)").matches) {
@@ -40,34 +40,39 @@ export function NotesApp() {
     }
   };
 
-  const selectFolder = (folder: FolderId | "all") => {
-    setActiveFolder(folder);
-    setActiveTag(null);
+  const selectSection = (section: SectionId) => {
+    setActiveSection(section);
+    setQuery("");
     setDrawerOpen(false);
-    setMobilePane("list");
+    setMobilePane(section === "intro" ? "note" : "list");
+    if (section === "intro") {
+      setSelectedId(null);
+    } else {
+      const first = entriesForSection(section)[0];
+      setSelectedId(first?.id ?? null);
+    }
   };
 
-  const selectTag = (tag: string | null) => {
-    setActiveTag(tag);
+  const selectEntry = (entry: Entry) => {
+    setActiveSection(entry.section);
+    setSelectedId(entry.id);
     setDrawerOpen(false);
-    setMobilePane("list");
-  };
-
-  const selectNote = (note: Note) => {
-    setSelectedId(note.id);
     setMobilePane("note");
   };
 
-  // "Compose" opens the Contact note — the honest portfolio equivalent of a new note.
   const compose = () => {
-    setSelectedId("contact");
+    setActiveSection("intro");
+    setSelectedId(null);
     setMobilePane("note");
   };
+
+  const hasList = activeSection !== "intro";
 
   const className = [
     "notes-app",
     desktopSidebar ? "" : "sidebar-collapsed",
     drawerOpen ? "drawer-open" : "",
+    hasList ? "" : "no-list",
     mobilePane === "note" ? "show-note" : "",
   ]
     .filter(Boolean)
@@ -83,21 +88,25 @@ export function NotesApp() {
       />
       <div className="notes-body">
         <Sidebar
-          activeFolder={activeFolder}
-          activeTag={activeTag}
-          onSelectFolder={selectFolder}
-          onSelectTag={selectTag}
+          activeSection={activeSection}
+          onSelectSection={selectSection}
+          onSelectEntry={selectEntry}
         />
         <div className="sidebar-scrim" onClick={() => setDrawerOpen(false)} aria-hidden="true" />
-        <NoteList
-          notes={visibleNotes}
-          listTitle={listTitle}
-          showFolder={activeFolder === "all" && !activeTag}
-          selectedId={selectedId}
-          onSelect={selectNote}
-          searching={query.trim().length > 0}
+        {hasList && (
+          <NoteList
+            entries={visibleEntries}
+            listTitle={listTitle}
+            selectedId={selectedId}
+            onSelect={selectEntry}
+            searching={query.trim().length > 0}
+          />
+        )}
+        <NoteView
+          section={activeSection}
+          entry={selectedEntry}
+          onBack={() => setMobilePane("list")}
         />
-        <NoteView note={selectedNote} onBack={() => setMobilePane("list")} />
       </div>
     </div>
   );
