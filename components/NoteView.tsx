@@ -113,6 +113,19 @@ function Carousel({ images, title }: { images: string[]; title: string }) {
   );
 }
 
+function LinkedParagraph({ paragraph, links }: { paragraph: string; links: NonNullable<Entry["bodyLinks"]> }) {
+  const link = links.find(({ label }) => paragraph.includes(label));
+  if (!link) return paragraph;
+  const start = paragraph.indexOf(link.label);
+  return (
+    <>
+      {paragraph.slice(0, start)}
+      <a className="note-inline-link" href={link.url}>{link.label}</a>
+      {paragraph.slice(start + link.label.length)}
+    </>
+  );
+}
+
 function EntryBody({ entry }: { entry: Entry }) {
   if (entry.kind === "project" && entry.project) {
     const project = entry.project;
@@ -129,8 +142,16 @@ function EntryBody({ entry }: { entry: Entry }) {
   if (entry.body) {
     return (
       <>
+        {entry.cover && (
+          // eslint-disable-next-line @next/next/no-img-element -- static export, as with note attachments
+          <img className="note-cover" src={entry.cover.src} alt={entry.cover.alt} width={entry.cover.width} height={entry.cover.height} />
+        )}
         {entry.body.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
+          <p key={index}>
+            {entry.bodyLinks?.length ? (
+              <LinkedParagraph paragraph={paragraph} links={entry.bodyLinks} />
+            ) : paragraph}
+          </p>
         ))}
         {entry.images && entry.images.length > 0 && (
           <Carousel images={entry.images} title={entry.title} />
@@ -164,7 +185,11 @@ export function NoteView({ section, entry, onBack, onOpenEntry }: NoteViewProps)
         >
           {isIntro ? (
             <>
-              <h1 className="note-title">Mark Xiong</h1>
+              <h1 className="note-title note-title-branded">
+                {/* eslint-disable-next-line @next/next/no-img-element -- use the same static SVG as the favicon */}
+                <img className="note-brand-icon" src="/icon.svg" alt="" width={34} height={34} />
+                Mark Xiong
+              </h1>
               <div className="note-body">
                 <IntroLetter onOpenEntry={onOpenEntry} />
               </div>
