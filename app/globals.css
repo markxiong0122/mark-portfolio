@@ -521,6 +521,32 @@ button {
   margin-bottom: 14px;
 }
 
+.note-title-branded {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+}
+
+.note-brand-icon {
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+@media (max-width: 760px) {
+  .note-title-branded {
+    gap: 8px;
+    min-height: 31px;
+  }
+
+  .note-brand-icon {
+    width: 31px;
+    height: 31px;
+  }
+}
+
 .note-body p {
   margin-bottom: 14px;
 }
@@ -597,6 +623,15 @@ button {
 }
 
 /* Attachments */
+.note-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  border: 0.5px solid var(--separator);
+}
+
 .attachment-carousel {
   display: flex;
   gap: 8px;
