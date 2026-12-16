@@ -10,12 +10,12 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    id: "mapi-social",
-    title: "mapi.social",
+    id: "mapier",
+    title: "mapier",
     meta: "Co-founder | Currently building",
     summary:
-      "lives in your contacts and finds people connected to you that you might not know yet. when u have a plan, it reaches out to them and makes sure u have a good time.",
-    links: [{ url: "https://mapi.social", label: "mapi.social" }],
+      "the cloud for ai agents. real computers and phones that agents can see and drive, and real imessage lines they can text from.",
+    links: [{ url: "https://mapier.ai", label: "mapier.ai" }],
     hasCaseStudy: false,
   },
   {
