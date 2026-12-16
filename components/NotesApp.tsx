@@ -5,7 +5,7 @@ import { NoteView } from "@/components/NoteView";
 import { Sidebar } from "@/components/Sidebar";
 import { Toolbar } from "@/components/Toolbar";
 import { Entry, SectionId, allEntries, entriesForSection, sectionName } from "@/content/notes";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export function NotesApp() {
   const [activeSection, setActiveSection] = useState<SectionId>("intro");
@@ -14,6 +14,28 @@ export function NotesApp() {
   const [desktopSidebar, setDesktopSidebar] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<"list" | "note">("list");
+
+  useEffect(() => {
+    const openWritingFromUrl = () => {
+      const id = window.location.hash.slice(1);
+      if (!entriesForSection("writings").some((entry) => entry.id === id)) return;
+      setActiveSection("writings");
+      setSelectedId(id);
+      setDrawerOpen(false);
+      setMobilePane("note");
+    };
+    const initial = window.requestAnimationFrame(openWritingFromUrl);
+    window.addEventListener("hashchange", openWritingFromUrl);
+    return () => {
+      window.cancelAnimationFrame(initial);
+      window.removeEventListener("hashchange", openWritingFromUrl);
+    };
+  }, []);
+
+  const clearNoteUrl = () => {
+    const { hash, pathname, search } = window.location;
+    if (hash) window.history.replaceState(null, "", pathname + search);
+  };
 
   const sectionEntries = useMemo(() => entriesForSection(activeSection), [activeSection]);
 
@@ -41,6 +63,7 @@ export function NotesApp() {
   };
 
   const selectSection = (section: SectionId) => {
+    clearNoteUrl();
     setActiveSection(section);
     setQuery("");
     setDrawerOpen(false);
@@ -54,6 +77,11 @@ export function NotesApp() {
   };
 
   const selectEntry = (entry: Entry) => {
+    if (entry.section === "writings") {
+      window.history.replaceState(null, "", `#${entry.id}`);
+    } else {
+      clearNoteUrl();
+    }
     setActiveSection(entry.section);
     setSelectedId(entry.id);
     setDrawerOpen(false);
@@ -66,6 +94,7 @@ export function NotesApp() {
   };
 
   const compose = () => {
+    clearNoteUrl();
     setActiveSection("intro");
     setSelectedId(null);
     setMobilePane("note");
