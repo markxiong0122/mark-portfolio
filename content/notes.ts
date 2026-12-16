@@ -46,7 +46,7 @@ export const introLetter: string[] = [
   "hiii u've found my site. this is mark",
   "i graduated from university of chicago recently with cs and media art and design degrees, currently exploring and building in the bay.",
   "only a couple of friends live in the bay (east bay, emeryville), and i like going out and exploring (golf, hike, literally anything)",
-  "i build what agents need at [mapier](entry:project-mapier), the cloud for ai agents. real computers and phones that agents can see and drive, and real imessage lines they can text from.",
+  "i build what agents need at [mapier](entry:project-mapier). agent nanny, basically.",
   "besides founder/builder/unemployed role, i hang with [rocky](entry:rocky) (adopted him when i was in chicago), [cook](entry:cooking) a lot (specialized in meal prep and elaborate multi-course Chinese feasts, u can pay me to meal prep for u if u want lol), and do random side quests (mediocre golf swing, decent on the court, etc).",
   "find me",
 ];
